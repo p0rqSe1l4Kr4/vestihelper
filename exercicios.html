@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>VestiHelper — Exercícios</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0eeff;
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 220px;
+      background: white;
+      border-right: 1px solid #eee;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 16px;
+      position: fixed;
+      height: 100vh;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: 800;
+      color: #6c5ce7;
+      margin-bottom: 32px;
+      padding-left: 8px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      color: #555;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+      margin-bottom: 4px;
+    }
+
+    .nav-item:hover { background: #f0eeff; color: #6c5ce7; }
+    .nav-item.active { background: #6c5ce7; color: white; }
+    .nav-item .icon { font-size: 18px; width: 24px; text-align: center; }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid #eee;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #6c5ce7;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .user-nome { font-size: 13px; font-weight: 600; color: #1a1a2e; }
+    .user-plano { font-size: 11px; color: #aaa; }
+
+    /* MAIN */
+    .main {
+      margin-left: 220px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .header {
+      background: white;
+      border-bottom: 1px solid #eee;
+      padding: 20px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header h1 { font-size: 20px; font-weight: 700; color: #1a1a2e; }
+    .header p  { font-size: 13px; color: #aaa; margin-top: 2px; }
+
+    .streak {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff8e1;
+      border: 1px solid #ffe082;
+      border-radius: 99px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #f57f17;
+    }
+
+    /* CONTEÚDO */
+    .conteudo {
+      padding: 32px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* SELETOR DE MATÉRIA */
+    .materias {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+      width: 100%;
+      max-width: 680px;
+    }
+
+    .materia-btn {
+      padding: 8px 18px;
+      border-radius: 99px;
+      border: 1.5px solid #e0d9ff;
+      background: white;
+      color: #6c5ce7;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .materia-btn:hover { background: #f0eeff; }
+    .materia-btn.active { background: #6c5ce7; color: white; border-color: #6c5ce7; }
+
+    /* BARRA DE PROGRESSO */
+    .progresso-wrap {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .progresso-bar {
+      flex: 1;
+      height: 6px;
+      background: #e0d9ff;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progresso-fill {
+      height: 100%;
+      background: #6c5ce7;
+      border-radius: 3px;
+      transition: width 0.4s ease;
+    }
+
+    .progresso-texto { font-size: 13px; color: #888; white-space: nowrap; }
+
+    /* QUESTÃO */
+    .questao-card {
+      width: 100%;
+      max-width: 680px;
+      background: white;
+      border-radius: 24px;
+      padding: 36px 40px;
+      box-shadow: 0 8px 40px rgba(108,92,231,0.1);
+      margin-bottom: 16px;
+    }
+
+    .questao-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .questao-badge {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #6c5ce7;
+      background: #f0eeff;
+      padding: 4px 12px;
+      border-radius: 99px;
+    }
+
+    .questao-num {
+      font-size: 13px;
+      color: #aaa;
+      margin-left: auto;
+    }
+
+    .questao-enunciado {
+      font-size: 16px;
+      color: #1a1a2e;
+      line-height: 1.7;
+      margin-bottom: 28px;
+      font-weight: 500;
+    }
+
+    .alternativas {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .alternativa {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 2px solid #eee;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-size: 14px;
+      color: #333;
+      line-height: 1.5;
+      background: white;
+      text-align: left;
+      width: 100%;
+    }
+
+    .alternativa:hover:not(:disabled) {
+      border-color: #6c5ce7;
+      background: #f0eeff;
+      color: #6c5ce7;
+    }
+
+    .alternativa:disabled { cursor: default; }
+
+    .alternativa.correta {
+      border-color: #2ecc71;
+      background: #f0fff6;
+      color: #1a7a3e;
+    }
+
+    .alternativa.errada {
+      border-color: #e74c3c;
+      background: #fff5f5;
+      color: #c0392b;
+    }
+
+    .alt-letra {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #f0eeff;
+      color: #6c5ce7;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .alternativa.correta .alt-letra { background: #2ecc71; color: white; }
+    .alternativa.errada .alt-letra  { background: #e74c3c; color: white; }
+
+    /* EXPLICAÇÃO */
+    .explicacao {
+      display: none;
+      background: #f8f7ff;
+      border: 1.5px solid #e0d9ff;
+      border-radius: 12px;
+      padding: 16px 18px;
+      font-size: 14px;
+      color: #555;
+      line-height: 1.6;
+      margin-top: 16px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .explicacao strong { color: #6c5ce7; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* BOTÃO PRÓXIMA */
+    .btn-proxima {
+      display: none;
+      width: 100%;
+      max-width: 680px;
+      padding: 14px;
+      background: #6c5ce7;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 16px;
+    }
+
+    .btn-proxima:hover {
+      background: #5a4bd1;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(108,92,231,0.3);
+    }
+
+    /* RESULTADO */
+    .resultado {
+      display: none;
+      width: 100%;
+      max-width: 680px;
+      background: white;
+      border-radius: 24px;
+      padding: 48px 40px;
+      text-align: center;
+      box-shadow: 0 8px 40px rgba(108,92,231,0.1);
+    }
+
+    .resultado-emoji { font-size: 56px; margin-bottom: 16px; }
+    .resultado h2 { font-size: 24px; font-weight: 800; color: #1a1a2e; margin-bottom: 8px; }
+    .resultado p  { font-size: 15px; color: #888; margin-bottom: 28px; }
+
+    .resultado-stats {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      background: #f8f7ff;
+      border-radius: 12px;
+      padding: 16px 24px;
+      text-align: center;
+      min-width: 100px;
+    }
+
+    .stat-val { font-size: 28px; font-weight: 800; color: #6c5ce7; }
+    .stat-lbl { font-size: 12px; color: #aaa; margin-top: 2px; }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="logo">VestiHelper</div>
+    <a class="nav-item" href="dashboard.html"><span class="icon">🤖</span> Chatbot IA</a>
+    <a class="nav-item" href="flashcards.html"><span class="icon">🃏</span> Flashcards</a>
+    <a class="nav-item active" href="exercicios.html"><span class="icon">📝</span> Exercícios</a>
+    <a class="nav-item" href="videos.html"><span class="icon">🎬</span> Vídeos IA</a>
+    <div class="sidebar-bottom">
+      <div class="user-info">
+        <div class="avatar" id="avatar">M</div>
+        <div>
+          <div class="user-nome" id="user-nome">Carregando...</div>
+          <div class="user-plano">Plano gratuito</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="header">
+      <div>
+        <h1>Exercícios 📝</h1>
+        <p>Questões no estilo ENEM com gabarito comentado</p>
+      </div>
+      <div class="streak">🔥 3 dias seguidos</div>
+    </div>
+
+    <div class="conteudo">
+
+      <div class="materias">
+        <button class="materia-btn active" onclick="trocarMateria('todas', this)">Todas</button>
+        <button class="materia-btn" onclick="trocarMateria('matematica', this)">Matemática</button>
+        <button class="materia-btn" onclick="trocarMateria('portugues', this)">Português</button>
+        <button class="materia-btn" onclick="trocarMateria('ciencias', this)">Ciências</button>
+        <button class="materia-btn" onclick="trocarMateria('historia', this)">História</button>
+      </div>
+
+      <div class="progresso-wrap">
+        <div class="progresso-bar">
+          <div class="progresso-fill" id="progresso-fill" style="width:0%"></div>
+        </div>
+        <div class="progresso-texto" id="progresso-texto">1 de 8</div>
+      </div>
+
+      <div class="questao-card" id="questao-card">
+        <div class="questao-header">
+          <span class="questao-badge" id="q-badge">Matemática</span>
+          <span class="questao-num" id="q-num">Questão 1</span>
+        </div>
+        <div class="questao-enunciado" id="q-enunciado"></div>
+        <div class="alternativas" id="alternativas"></div>
+        <div class="explicacao" id="explicacao"></div>
+      </div>
+
+      <button class="btn-proxima" id="btn-proxima" onclick="proxima()">
+        Próxima questão →
+      </button>
+
+      <!-- RESULTADO FINAL -->
+      <div class="resultado" id="resultado">
+        <div class="resultado-emoji" id="res-emoji">🎉</div>
+        <h2 id="res-titulo">Simulado concluído!</h2>
+        <p id="res-desc">Veja seu desempenho abaixo</p>
+        <div class="resultado-stats">
+          <div class="stat">
+            <div class="stat-val" id="res-acertos">0</div>
+            <div class="stat-lbl">Acertos</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val" id="res-total">0</div>
+            <div class="stat-lbl">Questões</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val" id="res-pct">0%</div>
+            <div class="stat-lbl">Aproveitamento</div>
+          </div>
+        </div>
+        <button class="btn-proxima" style="display:block" onclick="reiniciar()">
+          Tentar de novo 🔄
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const todasQuestoes = [
+      {
+        materia: 'matematica',
+        enunciado: 'Uma pizzaria vende pizzas de 8 fatias por R$40,00. Se João comprar 3 pizzas e comer 10 fatias, qual o custo por fatia comida?',
+        alternativas: ['R$10,00', 'R$12,00', 'R$8,00', 'R$15,00', 'R$9,60'],
+        correta: 1,
+        explicacao: 'João gastou 3 × R$40 = R$120. Dividindo pelas 10 fatias comidas: R$120 ÷ 10 = R$12,00 por fatia.'
+      },
+      {
+        materia: 'matematica',
+        enunciado: 'Qual é o valor de x na equação 2x + 6 = 18?',
+        alternativas: ['x = 4', 'x = 6', 'x = 8', 'x = 3', 'x = 12'],
+        correta: 1,
+        explicacao: '2x + 6 = 18 → 2x = 12 → x = 6.'
+      },
+      {
+        materia: 'portugues',
+        enunciado: 'Assinale a alternativa em que a palavra "manga" é usada com sentido diferente das demais:',
+        alternativas: [
+          'A manga da camisa rasgou.',
+          'Ele comprou uma manga no mercado.',
+          'A manga do paletó estava suja.',
+          'A manga do vestido era longa.',
+          'A manga do casaco estava molhada.'
+        ],
+        correta: 1,
+        explicacao: 'Em todas as outras opções, "manga" refere-se à parte da roupa. Apenas na alternativa B, "manga" é a fruta.'
+      },
+      {
+        materia: 'portugues',
+        enunciado: 'Qual figura de linguagem está presente em: "O silêncio gritou mais alto que as palavras"?',
+        alternativas: ['Metonímia', 'Hipérbole', 'Paradoxo', 'Eufemismo', 'Antítese'],
+        correta: 2,
+        explicacao: 'É um paradoxo — a frase usa ideias contraditórias ("silêncio" e "gritou") para criar um efeito expressivo.'
+      },
+      {
+        materia: 'ciencias',
+        enunciado: 'Qual processo as plantas realizam para produzir seu próprio alimento usando luz solar?',
+        alternativas: ['Respiração celular', 'Fermentação', 'Fotossíntese', 'Digestão', 'Osmose'],
+        correta: 2,
+        explicacao: 'A fotossíntese converte CO₂ + H₂O + luz solar em glicose (alimento) e O₂, ocorrendo nos cloroplastos.'
+      },
+      {
+        materia: 'ciencias',
+        enunciado: 'O DNA é formado por sequências de bases nitrogenadas. Qual das opções NÃO é uma base do DNA?',
+        alternativas: ['Adenina', 'Guanina', 'Uracila', 'Citosina', 'Timina'],
+        correta: 2,
+        explicacao: 'A Uracila é uma base do RNA, não do DNA. No DNA temos: Adenina, Timina, Guanina e Citosina.'
+      },
+      {
+        materia: 'historia',
+        enunciado: 'A Revolução Industrial teve início no século XVIII em qual país?',
+        alternativas: ['França', 'Alemanha', 'Inglaterra', 'Estados Unidos', 'Itália'],
+        correta: 2,
+        explicacao: 'A Revolução Industrial começou na Inglaterra por volta de 1760, impulsionada pelo carvão, vapor e a indústria têxtil.'
+      },
+      {
+        materia: 'historia',
+        enunciado: 'O que foi o Iluminismo?',
+        alternativas: [
+          'Movimento artístico do século XX',
+          'Corrente religiosa medieval',
+          'Movimento filosófico do século XVIII que valorizava a razão',
+          'Revolução política na América',
+          'Período de expansão marítima europeia'
+        ],
+        correta: 2,
+        explicacao: 'O Iluminismo foi um movimento intelectual do século XVIII que defendia a razão, a ciência e os direitos individuais contra o absolutismo e a superstição.'
+      }
+    ]
+
+    let questoes = [...todasQuestoes]
+    let atual = 0
+    let acertos = 0
+    let respondeu = false
+
+    const nome = localStorage.getItem('usuario') || 'Aluno'
+    document.getElementById('user-nome').textContent = nome
+    document.getElementById('avatar').textContent = nome[0].toUpperCase()
+
+    function trocarMateria(materia, btn) {
+      document.querySelectorAll('.materia-btn').forEach(b => b.classList.remove('active'))
+      btn.classList.add('active')
+      questoes = materia === 'todas'
+        ? [...todasQuestoes]
+        : todasQuestoes.filter(q => q.materia === materia)
+      atual = 0
+      acertos = 0
+      respondeu = false
+      document.getElementById('resultado').style.display = 'none'
+      document.getElementById('questao-card').style.display = 'block'
+      document.getElementById('btn-proxima').style.display = 'none'
+      carregarQuestao()
+    }
+
+    function carregarQuestao() {
+      if (atual >= questoes.length) {
+        terminar()
+        return
+      }
+
+      const q = questoes[atual]
+      respondeu = false
+
+      document.getElementById('q-badge').textContent =
+        q.materia.charAt(0).toUpperCase() + q.materia.slice(1)
+      document.getElementById('q-num').textContent = `Questão ${atual + 1}`
+      document.getElementById('q-enunciado').textContent = q.enunciado
+      document.getElementById('explicacao').style.display = 'none'
+      document.getElementById('btn-proxima').style.display = 'none'
+
+      const letras = ['A', 'B', 'C', 'D', 'E']
+      const container = document.getElementById('alternativas')
+      container.innerHTML = ''
+
+      q.alternativas.forEach((alt, i) => {
+        const btn = document.createElement('button')
+        btn.className = 'alternativa'
+        btn.innerHTML = `<span class="alt-letra">${letras[i]}</span> ${alt}`
+        btn.onclick = () => responder(i, btn)
+        container.appendChild(btn)
+      })
+
+      const pct = (atual / questoes.length) * 100
+      document.getElementById('progresso-fill').style.width = pct + '%'
+      document.getElementById('progresso-texto').textContent =
+        `${atual + 1} de ${questoes.length}`
+    }
+
+    function responder(indice, btnClicado) {
+      if (respondeu) return
+      respondeu = true
+
+      const q = questoes[atual]
+      const botoesAlt = document.querySelectorAll('.alternativa')
+
+      botoesAlt.forEach(b => b.disabled = true)
+
+      if (indice === q.correta) {
+        btnClicado.classList.add('correta')
+        acertos++
+      } else {
+        btnClicado.classList.add('errada')
+        botoesAlt[q.correta].classList.add('correta')
+      }
+
+      document.getElementById('explicacao').innerHTML =
+        `<strong>💡 Explicação:</strong> ${q.explicacao}`
+      document.getElementById('explicacao').style.display = 'block'
+      document.getElementById('btn-proxima').style.display = 'block'
+    }
+
+    function proxima() {
+      atual++
+      carregarQuestao()
+    }
+
+    function terminar() {
+      document.getElementById('questao-card').style.display = 'none'
+      document.getElementById('btn-proxima').style.display = 'none'
+      document.getElementById('resultado').style.display = 'block'
+      document.getElementById('progresso-fill').style.width = '100%'
+      document.getElementById('progresso-texto').textContent = 'Concluído!'
+
+      const pct = Math.round((acertos / questoes.length) * 100)
+      document.getElementById('res-acertos').textContent = acertos
+      document.getElementById('res-total').textContent = questoes.length
+      document.getElementById('res-pct').textContent = pct + '%'
+
+      if (pct >= 70) {
+        document.getElementById('res-emoji').textContent = '🎉'
+        document.getElementById('res-titulo').textContent = 'Excelente!'
+        document.getElementById('res-desc').textContent = 'Você foi muito bem. Continue assim!'
+      } else if (pct >= 50) {
+        document.getElementById('res-emoji').textContent = '💪'
+        document.getElementById('res-titulo').textContent = 'Bom trabalho!'
+        document.getElementById('res-desc').textContent = 'Você está no caminho certo. Revise os erros!'
+      } else {
+        document.getElementById('res-emoji').textContent = '📚'
+        document.getElementById('res-titulo').textContent = 'Continue estudando!'
+        document.getElementById('res-desc').textContent = 'Use os flashcards para reforçar os conteúdos.'
+      }
+    }
+
+    function reiniciar() {
+      atual = 0
+      acertos = 0
+      respondeu = false
+      document.getElementById('resultado').style.display = 'none'
+      document.getElementById('questao-card').style.display = 'block'
+      carregarQuestao()
+    }
+
+    carregarQuestao()
+  </script>
+
+</body>
+</html>

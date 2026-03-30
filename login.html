@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>VestiHelper — Login</title>
+  <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+
+  <h2>VestiHelper</h2>
+  <p class="subtitulo">Estude mais inteligente, não mais tempo</p>
+
+  <div class="card">
+    <div class="card-titulo">Entrar na conta</div>
+
+    <input type="text" id="nome" placeholder="Seu email">
+    <input type="password" id="senha" placeholder="Senha">
+
+    <p class="erro" id="erro">Preencha o nome e a senha para continuar.</p>
+
+    <button class="btn-primario" onclick="entrar()">Entrar</button>
+    <button class="btn-secundario" onclick="window.location.href='cadastro.html'">
+      Criar conta grátis
+    </button>
+  </div>
+
+  <script>
+ function entrar() {
+  const email = document.getElementById('nome').value.trim()
+  const senha = document.getElementById('senha').value.trim()
+  const erro  = document.getElementById('erro')
+
+  if (!email || !senha) {
+    erro.style.display = 'block'
+    erro.textContent = 'Preencha o email e a senha.'
+    return
+  }
+
+  // Busca o usuário
+  const usuarios = JSON.parse(localStorage.getItem('usuarios') || '[]')
+  const user = usuarios.find(u => u.email === email && u.senha === senha)
+
+  if (!user) {
+    erro.style.display = 'block'
+    erro.textContent = 'Email ou senha incorretos.'
+    return
+  }
+
+  localStorage.setItem('usuario', user.nome)
+  localStorage.setItem('email', user.email)
+  window.location.href = 'dashboard.html'
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') entrar()
+})
+  </script>
+
+</body>
+</html>

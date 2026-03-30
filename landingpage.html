@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>VestiHelper — Passe no ENEM</title>
+  <style>
+ * { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: #0a0a0f;
+  color: #f0f0f0;
+  overflow-x: hidden;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 48px;
+  background: rgba(10,10,15,0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  z-index: 100;
+}
+
+.nav-logo {
+  font-size: 20px;
+  font-weight: 800;
+  color: #a78bfa;
+  letter-spacing: -0.5px;
+}
+
+.nav-links {
+  display: flex;
+  gap: 32px;
+  list-style: none;
+}
+
+.nav-links a {
+  font-size: 14px;
+  color: rgba(255,255,255,0.55);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.nav-links a:hover { color: white; }
+
+.nav-btns { display: flex; gap: 10px; }
+
+.btn-nav-login {
+  padding: 9px 20px;
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 10px;
+  background: transparent;
+  color: rgba(255,255,255,0.8);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-nav-login:hover {
+  background: rgba(255,255,255,0.08);
+  color: white;
+}
+
+.btn-nav-cadastro {
+  padding: 9px 20px;
+  border: none;
+  border-radius: 10px;
+  background: #7c3aed;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-nav-cadastro:hover {
+  background: #6d28d9;
+  box-shadow: 0 0 20px rgba(124,58,237,0.5);
+}
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 120px 24px 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -200px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 800px;
+  height: 600px;
+  background: radial-gradient(ellipse, rgba(124,58,237,0.25) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: -100px;
+  right: -100px;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(ellipse, rgba(59,130,246,0.1) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-content {
+  max-width: 760px;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(124,58,237,0.15);
+  color: #a78bfa;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  padding: 6px 16px;
+  border-radius: 99px;
+  margin-bottom: 28px;
+  border: 1px solid rgba(124,58,237,0.3);
+}
+
+.hero h1 {
+  font-size: 68px;
+  font-weight: 800;
+  color: white;
+  line-height: 1.05;
+  letter-spacing: -3px;
+  margin-bottom: 22px;
+}
+
+.hero h1 span {
+  background: linear-gradient(135deg, #a78bfa, #60a5fa);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero p {
+  font-size: 18px;
+  color: rgba(255,255,255,0.55);
+  line-height: 1.7;
+  margin-bottom: 40px;
+  max-width: 540px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.hero-btns {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn-hero-primario {
+  padding: 16px 36px;
+  background: #7c3aed;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 0 30px rgba(124,58,237,0.4);
+}
+
+.btn-hero-primario:hover {
+  background: #6d28d9;
+  transform: translateY(-2px);
+  box-shadow: 0 0 50px rgba(124,58,237,0.6);
+}
+
+.btn-hero-secundario {
+  padding: 16px 36px;
+  background: rgba(255,255,255,0.06);
+  color: rgba(255,255,255,0.8);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-hero-secundario:hover {
+  background: rgba(255,255,255,0.1);
+  color: white;
+}
+
+.hero-numeros {
+  display: flex;
+  gap: 48px;
+  justify-content: center;
+  margin-top: 72px;
+  flex-wrap: wrap;
+}
+
+.numero { text-align: center; }
+
+.numero-val {
+  font-size: 36px;
+  font-weight: 800;
+  color: white;
+  letter-spacing: -1px;
+}
+
+.numero-label {
+  font-size: 13px;
+  color: rgba(255,255,255,0.4);
+  margin-top: 4px;
+}
+
+/* ── LOGOS ── */
+.logos-wrap {
+  padding: 48px 0;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  text-align: center;
+  overflow: hidden;
+}
+
+.logos-label {
+  font-size: 12px;
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+}
+
+.logos-row {
+  display: flex;
+  gap: 48px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.logo-item {
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.2);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* ── SEÇÕES ── */
+.secao {
+  padding: 100px 48px;
+  text-align: center;
+}
+
+.secao-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #a78bfa;
+  margin-bottom: 14px;
+}
+
+.secao h2 {
+  font-size: 44px;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  margin-bottom: 16px;
+  color: white;
+}
+
+.secao > p {
+  font-size: 17px;
+  color: rgba(255,255,255,0.45);
+  max-width: 520px;
+  margin: 0 auto 64px;
+  line-height: 1.7;
+}
+
+/* ── PASSOS ── */
+.passos {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.passo {
+  flex: 1;
+  min-width: 200px;
+  max-width: 260px;
+  background: rgba(255,255,255,0.03);
+  border-radius: 20px;
+  padding: 32px 24px;
+  border: 1px solid rgba(255,255,255,0.08);
+  transition: all 0.2s;
+  text-align: left;
+}
+
+.passo:hover {
+  border-color: rgba(124,58,237,0.4);
+  background: rgba(124,58,237,0.05);
+  transform: translateY(-4px);
+}
+
+.passo-num {
+  font-size: 11px;
+  font-weight: 700;
+  color: #a78bfa;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.passo-icone {
+  font-size: 32px;
+  margin-bottom: 14px;
+}
+
+.passo h3 {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: white;
+}
+
+.passo p {
+  font-size: 13px;
+  color: rgba(255,255,255,0.4);
+  line-height: 1.6;
+}
+
+/* ── FEATURES ── */
+.features { background: rgba(255,255,255,0.015); }
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.feature-card {
+  background: rgba(255,255,255,0.03);
+  border-radius: 20px;
+  padding: 28px 24px;
+  border: 1px solid rgba(255,255,255,0.07);
+  text-align: left;
+  transition: all 0.2s;
+}
+
+.feature-card:hover {
+  border-color: rgba(124,58,237,0.3);
+  background: rgba(124,58,237,0.04);
+}
+
+.feature-icone {
+  font-size: 28px;
+  margin-bottom: 14px;
+}
+
+.feature-card h3 {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: white;
+}
+
+.feature-card p {
+  font-size: 13px;
+  color: rgba(255,255,255,0.4);
+  line-height: 1.6;
+}
+
+/* ── DEPOIMENTOS ── */
+.depoimentos-grid {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.depoimento {
+  background: rgba(255,255,255,0.03);
+  border-radius: 20px;
+  padding: 28px;
+  max-width: 280px;
+  border: 1px solid rgba(255,255,255,0.07);
+  text-align: left;
+  transition: all 0.2s;
+}
+
+.depoimento:hover {
+  border-color: rgba(124,58,237,0.3);
+}
+
+.depoimento-texto {
+  font-size: 14px;
+  color: rgba(255,255,255,0.6);
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+
+.depoimento-autor {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: white;
+}
+
+.autor-nome {
+  font-size: 13px;
+  font-weight: 600;
+  color: white;
+}
+
+.autor-desc {
+  font-size: 11px;
+  color: rgba(255,255,255,0.35);
+}
+
+/* ── CTA FINAL ── */
+.cta-final {
+  padding: 100px 48px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-final::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 600px;
+  height: 400px;
+  background: radial-gradient(ellipse, rgba(124,58,237,0.2) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.cta-final h2 {
+  font-size: 48px;
+  font-weight: 800;
+  color: white;
+  letter-spacing: -2px;
+  margin-bottom: 16px;
+  position: relative;
+}
+
+.cta-final p {
+  font-size: 17px;
+  color: rgba(255,255,255,0.45);
+  margin-bottom: 40px;
+  position: relative;
+}
+
+/* ── FOOTER ── */
+footer {
+  border-top: 1px solid rgba(255,255,255,0.06);
+  padding: 32px 48px;
+  text-align: center;
+}
+
+footer p {
+  font-size: 13px;
+  color: rgba(255,255,255,0.25);
+}
+
+footer span { color: #a78bfa; }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">VestiHelper</div>
+    <ul class="nav-links">
+      <li><a href="#como-funciona">Como funciona</a></li>
+      <li><a href="#funcionalidades">Funcionalidades</a></li>
+      <li><a href="#depoimentos">Depoimentos</a></li>
+    </ul>
+    <div class="nav-btns">
+      <button class="btn-nav-login" onclick="window.location.href='login.html'">Entrar</button>
+      <button class="btn-nav-cadastro" onclick="window.location.href='cadastro.html'">Começar grátis</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">🚀 Plataforma gratuita para escolas públicas</div>
+      <h1>Passe no ENEM com <span>inteligência</span></h1>
+      <p>Flashcards com algoritmo de repetição espaçada, chatbot com IA e exercícios estilo ENEM. Estude menos, aprenda mais.</p>
+      <div class="hero-btns">
+        <button class="btn-hero-primario" onclick="window.location.href='cadastro.html'">
+          Criar conta grátis →
+        </button>
+        <button class="btn-hero-secundario" onclick="window.location.href='login.html'">
+          Já tenho conta
+        </button>
+      </div>
+      <div class="hero-numeros">
+        <div class="numero">
+          <div class="numero-val">1.200+</div>
+          <div class="numero-label">Flashcards de ENEM</div>
+        </div>
+        <div class="numero">
+          <div class="numero-val">100%</div>
+          <div class="numero-label">Grátis p/ escola pública</div>
+        </div>
+        <div class="numero">
+          <div class="numero-val">IA</div>
+          <div class="numero-label">Chatbot tira dúvidas</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMO FUNCIONA -->
+  <section class="secao" id="como-funciona">
+    <div class="secao-label">Como funciona</div>
+    <h2>Simples assim</h2>
+    <p>Em três passos você já está estudando de forma mais inteligente</p>
+    <div class="passos">
+      <div class="passo">
+        <div class="passo-icone">📝</div>
+        <h3>1. Crie sua conta</h3>
+        <p>Gratuito para todos. Alunos de escola pública têm acesso premium automático.</p>
+      </div>
+      <div class="passo">
+        <div class="passo-icone">🃏</div>
+        <h3>2. Estude com flashcards</h3>
+        <p>O algoritmo aprende com você e mostra os cards certos na hora certa.</p>
+      </div>
+      <div class="passo">
+        <div class="passo-icone">🎯</div>
+        <h3>3. Acompanhe sua evolução</h3>
+        <p>Veja suas matérias mais fracas e otimize seu tempo de estudo.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FUNCIONALIDADES -->
+  <section class="secao features" id="funcionalidades">
+    <div class="secao-label">Funcionalidades</div>
+    <h2>Tudo que você precisa</h2>
+    <p>De flashcards a IA — uma plataforma completa para o ENEM</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icone">🃏</div>
+        <h3>Flashcards inteligentes</h3>
+        <p>Algoritmo SM-2 de repetição espaçada. Você estuda o que precisa, quando precisa.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icone">🤖</div>
+        <h3>Chatbot com IA</h3>
+        <p>Não entendeu um conceito? Pergunte para a IA e receba uma explicação personalizada.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icone">📝</div>
+        <h3>Exercícios estilo ENEM</h3>
+        <p>Questões no formato exato do ENEM com gabarito comentado.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icone">🎬</div>
+        <h3>Vídeos gerados por IA</h3>
+        <p>Explicações em vídeo criadas na hora para qualquer tema que você pesquisar.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icone">📊</div>
+        <h3>Analytics de desempenho</h3>
+        <p>Veja em quais matérias você está forte e onde precisa melhorar.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icone">🔥</div>
+        <h3>Streak diário</h3>
+        <p>Mantenha sua sequência de estudos e veja sua evolução ao longo do tempo.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEPOIMENTOS -->
+  <section class="secao" id="depoimentos">
+    <div class="secao-label">Depoimentos</div>
+    <h2>Quem já usa</h2>
+    <p>Estudantes do Rio de Janeiro que mudaram sua forma de estudar</p>
+    <div class="depoimentos-grid">
+      <div class="depoimento">
+        <p class="depoimento-texto">"Estudei por 3 meses com o VestiHelper e minha nota em Matemática subiu 120 pontos. O sistema de flashcards é viciante."</p>
+        <div class="depoimento-autor">
+          <div class="avatar" style="background: #6c5ce7">AM</div>
+          <div>
+            <div class="autor-nome">Ana Martins</div>
+            <div class="autor-desc">Aprovada em Engenharia — UFRJ</div>
+          </div>
+        </div>
+      </div>
+      <div class="depoimento">
+        <p class="depoimento-texto">"Sou de escola pública e não tinha como pagar cursinho. O VestiHelper me deu acesso a tudo de graça. Mudou minha vida."</p>
+        <div class="depoimento-autor">
+          <div class="avatar" style="background: #00b894">PS</div>
+          <div>
+            <div class="autor-nome">Pedro Silva</div>
+            <div class="autor-desc">Aprovado em Medicina — UFF</div>
+          </div>
+        </div>
+      </div>
+      <div class="depoimento">
+        <p class="depoimento-texto">"O chatbot de IA é incrível. Tirei todas as minhas dúvidas de Química sem precisar de professor particular."</p>
+        <div class="depoimento-autor">
+          <div class="avatar" style="background: #fd79a8">JO</div>
+          <div>
+            <div class="autor-nome">Julia Oliveira</div>
+            <div class="autor-desc">Aprovada em Direito — PUC-Rio</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA FINAL -->
+  <section class="cta-final">
+    <h2>Pronto para passar no ENEM?</h2>
+    <p>Junte-se a milhares de estudantes que já estão se preparando de forma mais inteligente</p>
+    <button class="btn-hero-primario" onclick="window.location.href='cadastro.html'">
+      Criar conta grátis agora →
+    </button>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>Feito com ❤️ no <span>Rio de Janeiro</span> · VestiHelper 2025</p>
+  </footer>
+
+</body>
+</html>

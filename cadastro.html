@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>VestiHelper — Cadastro</title>
+  <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+
+  <h2>VestiHelper</h2>
+  <p class="subtitulo">Crie sua conta gratuita</p>
+
+  <div class="card">
+    <div class="card-titulo">Cadastro</div>
+
+    <input type="text" id="nome" placeholder="Seu nome">
+    <input type="email" id="email" placeholder="E-mail">
+    <input type="password" id="senha" placeholder="Senha">
+    <input type="password" id="senha2" placeholder="Confirmar senha">
+
+    <p class="erro" id="erro"></p>
+
+    <button class="btn-primario" onclick="cadastrar()">Criar conta</button>
+    <button class="btn-secundario" onclick="window.location.href='login.html'">
+      Já tenho conta
+    </button>
+  </div>
+
+  <script>
+   function cadastrar() {
+  const nome   = document.getElementById('nome').value.trim()
+  const email  = document.getElementById('email').value.trim()
+  const senha  = document.getElementById('senha').value.trim()
+  const senha2 = document.getElementById('senha2').value.trim()
+  const erro   = document.getElementById('erro')
+
+  if (!nome || !email || !senha || !senha2) {
+    erro.textContent = 'Preencha todos os campos.'
+    erro.style.display = 'block'
+    return
+  }
+
+  if (senha !== senha2) {
+    erro.textContent = 'As senhas não coincidem.'
+    erro.style.display = 'block'
+    return
+  }
+
+  // Verifica se email já existe
+  const usuarios = JSON.parse(localStorage.getItem('usuarios') || '[]')
+  const jaExiste = usuarios.find(u => u.email === email)
+
+  if (jaExiste) {
+    erro.textContent = 'Este email já está cadastrado.'
+    erro.style.display = 'block'
+    return
+  }
+
+  // Salva o novo usuário
+  usuarios.push({ nome, email, senha })
+  localStorage.setItem('usuarios', JSON.stringify(usuarios))
+  localStorage.setItem('usuario', nome)
+  localStorage.setItem('email', email)
+
+  window.location.href = 'dashboard.html'
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') cadastrar()
+})
+  </script>
+
+</body>
+</html>

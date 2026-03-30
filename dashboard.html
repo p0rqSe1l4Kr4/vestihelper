@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>VestiHelper — Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0eeff;
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 220px;
+      background: white;
+      border-right: 1px solid #eee;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 16px;
+      position: fixed;
+      height: 100vh;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: 800;
+      color: #6c5ce7;
+      margin-bottom: 32px;
+      padding-left: 8px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      color: #555;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+      margin-bottom: 4px;
+    }
+
+    .nav-item:hover { background: #f0eeff; color: #6c5ce7; }
+    .nav-item.active { background: #6c5ce7; color: white; }
+    .nav-item .icon { font-size: 18px; width: 24px; text-align: center; }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid #eee;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #6c5ce7;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .user-nome { font-size: 13px; font-weight: 600; color: #1a1a2e; }
+    .user-plano { font-size: 11px; color: #aaa; }
+
+    /* ── MAIN ── */
+    .main {
+      margin-left: 220px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      background: white;
+      border-bottom: 1px solid #eee;
+      padding: 20px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header h1 { font-size: 20px; font-weight: 700; color: #1a1a2e; }
+    .header p  { font-size: 13px; color: #aaa; margin-top: 2px; }
+
+    .streak {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff8e1;
+      border: 1px solid #ffe082;
+      border-radius: 99px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #f57f17;
+    }
+
+    /* ── CHAT ── */
+    .chat-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 32px;
+      overflow: hidden;
+    }
+
+    .chat-titulo {
+      font-size: 22px;
+      font-weight: 800;
+      color: #1a1a2e;
+      margin-bottom: 4px;
+    }
+
+    .chat-sub {
+      font-size: 14px;
+      color: #888;
+      margin-bottom: 20px;
+    }
+
+    .sugestoes {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .sugestao {
+      background: white;
+      border: 1.5px solid #e0d9ff;
+      border-radius: 99px;
+      padding: 7px 16px;
+      font-size: 13px;
+      color: #6c5ce7;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .sugestao:hover { background: #f0eeff; border-color: #6c5ce7; }
+
+    .msgs {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 16px;
+      padding-right: 4px;
+    }
+
+    .msg {
+      display: flex;
+      gap: 10px;
+      animation: fadeUp 0.3s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .msg-ia .msg-avatar { background: #6c5ce7; }
+    .msg-user .msg-avatar { background: #1a1a2e; }
+    .msg-user { flex-direction: row-reverse; }
+
+    .msg-bubble {
+      max-width: 75%;
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .msg-ia .msg-bubble {
+      background: white;
+      color: #1a1a2e;
+      border-bottom-left-radius: 4px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+
+    .msg-user .msg-bubble {
+      background: #6c5ce7;
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+
+    .typing {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      padding: 14px 16px;
+    }
+
+    .typing span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #aaa;
+      animation: bounce 1s infinite;
+    }
+
+    .typing span:nth-child(2) { animation-delay: 0.15s; }
+    .typing span:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    /* ── INPUT ── */
+    .input-wrap {
+      display: flex;
+      gap: 10px;
+      background: white;
+      border: 1.5px solid #e0d9ff;
+      border-radius: 16px;
+      padding: 10px 14px;
+      align-items: flex-end;
+      transition: border 0.2s;
+    }
+
+    .input-wrap:focus-within { border-color: #6c5ce7; }
+
+    .input-wrap textarea {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 14px;
+      font-family: inherit;
+      resize: none;
+      max-height: 120px;
+      color: #1a1a2e;
+      background: transparent;
+      line-height: 1.5;
+    }
+
+    .btn-enviar {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #6c5ce7;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+
+    .btn-enviar:hover { background: #5a4bd1; transform: scale(1.05); }
+    .btn-enviar:disabled { background: #ccc; cursor: default; transform: none; }
+
+    .btn-enviar svg { width: 16px; height: 16px; fill: white; }
+
+    .aviso-key {
+      font-size: 11px;
+      color: #aaa;
+      text-align: center;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="logo">VestiHelper</div>
+
+    <a class="nav-item active" href="dashboard.html">
+      <span class="icon">🤖</span> Chatbot IA
+    </a>
+    <a class="nav-item" href="flashcards.html">
+      <span class="icon">🃏</span> Flashcards
+    </a>
+    <a class="nav-item" href="exercicios.html">
+      <span class="icon">📝</span> Exercícios
+    </a>
+    <a class="nav-item" href="videos.html">
+      <span class="icon">🎬</span> Vídeos IA
+    </a>
+
+    <div class="sidebar-bottom">
+      <div class="user-info">
+        <div class="avatar" id="avatar">M</div>
+        <div>
+          <div class="user-nome" id="user-nome">Carregando...</div>
+          <div class="user-plano">Plano gratuito</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="header">
+      <div>
+        <h1>Olá, <span id="header-nome">aluno</span>! 👋</h1>
+        <p>O que você quer aprender hoje?</p>
+      </div>
+      <div class="streak">🔥 3 dias seguidos</div>
+    </div>
+
+    <div class="chat-wrap">
+      <div class="chat-titulo">Por onde começar?</div>
+      <div class="chat-sub">Pergunte qualquer coisa sobre o ENEM — estou aqui para ajudar.</div>
+
+      <div class="sugestoes">
+        <div class="sugestao" onclick="sugerir(this)">Como funciona a função do 2º grau?</div>
+        <div class="sugestao" onclick="sugerir(this)">Me explica a Guerra Fria</div>
+        <div class="sugestao" onclick="sugerir(this)">O que é mitose e meiose?</div>
+        <div class="sugestao" onclick="sugerir(this)">Dicas para a redação do ENEM</div>
+      </div>
+
+      <div class="msgs" id="msgs">
+        <div class="msg msg-ia">
+          <div class="msg-avatar">🤖</div>
+          <div class="msg-bubble">
+            Oi! Sou o assistente do VestiHelper. Pode me perguntar qualquer coisa sobre as matérias do ENEM — Matemática, Português, História, Ciências, Redação. Bora estudar? 🚀
+          </div>
+        </div>
+      </div>
+
+      <div class="input-wrap">
+        <textarea
+          id="input"
+          placeholder="Pergunte qualquer coisa..."
+          rows="1"
+          onkeydown="tecla(event)"
+          oninput="ajustarAltura(this)"
+        ></textarea>
+        <button class="btn-enviar" id="btn-enviar" onclick="enviar()">
+          <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+        </button>
+      </div>
+      <div class="aviso-key">⚠️ Cole sua chave da API Anthropic na variável <code>API_KEY</code> no código para ativar a IA</div>
+    </div>
+  </div>
+
+  <script>
+    // ── Cole sua chave aqui ──
+    const API_KEY = 'SUA_CHAVE_AQUI'
+
+    // Nome do usuário
+    const nome = localStorage.getItem('usuario') || 'Aluno'
+    document.getElementById('user-nome').textContent = nome
+    document.getElementById('header-nome').textContent = nome.split(' ')[0]
+    document.getElementById('avatar').textContent = nome[0].toUpperCase()
+
+    // Histórico de mensagens
+    const historico = []
+
+    function ajustarAltura(el) {
+      el.style.height = 'auto'
+      el.style.height = el.scrollHeight + 'px'
+    }
+
+    function tecla(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault()
+        enviar()
+      }
+    }
+
+    function sugerir(el) {
+      document.getElementById('input').value = el.textContent
+      enviar()
+    }
+
+    function addMsg(texto, tipo) {
+      const msgs = document.getElementById('msgs')
+      const div = document.createElement('div')
+      div.className = `msg msg-${tipo}`
+      div.innerHTML = `
+        <div class="msg-avatar">${tipo === 'ia' ? '🤖' : nome[0].toUpperCase()}</div>
+        <div class="msg-bubble">${texto.replace(/\n/g, '<br>')}</div>
+      `
+      msgs.appendChild(div)
+      msgs.scrollTop = msgs.scrollHeight
+      return div
+    }
+
+    function addTyping() {
+      const msgs = document.getElementById('msgs')
+      const div = document.createElement('div')
+      div.className = 'msg msg-ia'
+      div.id = 'typing'
+      div.innerHTML = `
+        <div class="msg-avatar">🤖</div>
+        <div class="msg-bubble typing">
+          <span></span><span></span><span></span>
+        </div>
+      `
+      msgs.appendChild(div)
+      msgs.scrollTop = msgs.scrollHeight
+    }
+
+    async function enviar() {
+      const input = document.getElementById('input')
+      const texto = input.value.trim()
+      if (!texto) return
+
+      input.value = ''
+      input.style.height = 'auto'
+      document.getElementById('btn-enviar').disabled = true
+
+      addMsg(texto, 'user')
+      historico.push({ role: 'user', content: texto })
+
+      addTyping()
+
+      try {
+        const res = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': API_KEY,
+            'anthropic-version': '2023-06-01'
+          },
+          body: JSON.stringify({
+            model: 'claude-haiku-4-5-20251001',
+            max_tokens: 1024,
+            system: 'Você é um tutor do VestiHelper, especialista em ENEM. Responda de forma clara, didática e encorajadora. Use exemplos simples. Responda sempre em português.',
+            messages: historico
+          })
+        })
+
+        const data = await res.json()
+        const resposta = data.content[0].text
+
+        historico.push({ role: 'assistant', content: resposta })
+
+        document.getElementById('typing')?.remove()
+        addMsg(resposta, 'ia')
+
+      } catch (e) {
+        document.getElementById('typing')?.remove()
+        addMsg('Ops — verifique se a chave da API está configurada corretamente.', 'ia')
+      }
+
+      document.getElementById('btn-enviar').disabled = false
+      input.focus()
+    }
+  </script>
+
+</body>
+</html>

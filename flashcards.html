@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>VestiHelper — Flashcards</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0eeff;
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 220px;
+      background: white;
+      border-right: 1px solid #eee;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 16px;
+      position: fixed;
+      height: 100vh;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: 800;
+      color: #6c5ce7;
+      margin-bottom: 32px;
+      padding-left: 8px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      color: #555;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+      margin-bottom: 4px;
+    }
+
+    .nav-item:hover { background: #f0eeff; color: #6c5ce7; }
+    .nav-item.active { background: #6c5ce7; color: white; }
+    .nav-item .icon { font-size: 18px; width: 24px; text-align: center; }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid #eee;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #6c5ce7;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .user-nome { font-size: 13px; font-weight: 600; color: #1a1a2e; }
+    .user-plano { font-size: 11px; color: #aaa; }
+
+    /* MAIN */
+    .main {
+      margin-left: 220px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .header {
+      background: white;
+      border-bottom: 1px solid #eee;
+      padding: 20px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header h1 { font-size: 20px; font-weight: 700; color: #1a1a2e; }
+    .header p  { font-size: 13px; color: #aaa; margin-top: 2px; }
+
+    .streak {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff8e1;
+      border: 1px solid #ffe082;
+      border-radius: 99px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #f57f17;
+    }
+
+    /* CONTEÚDO */
+    .conteudo {
+      padding: 32px;
+      flex: 1;
+    }
+
+    /* SELETOR DE MATÉRIA */
+    .materias {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+    }
+
+    .materia-btn {
+      padding: 8px 18px;
+      border-radius: 99px;
+      border: 1.5px solid #e0d9ff;
+      background: white;
+      color: #6c5ce7;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .materia-btn:hover { background: #f0eeff; }
+    .materia-btn.active { background: #6c5ce7; color: white; border-color: #6c5ce7; }
+
+    /* CARD */
+    .card-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .progresso-wrap {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .progresso-bar {
+      flex: 1;
+      height: 6px;
+      background: #e0d9ff;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progresso-fill {
+      height: 100%;
+      background: #6c5ce7;
+      border-radius: 3px;
+      transition: width 0.4s ease;
+    }
+
+    .progresso-texto {
+      font-size: 13px;
+      color: #888;
+      white-space: nowrap;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 560px;
+      background: white;
+      border-radius: 24px;
+      padding: 48px 40px;
+      text-align: center;
+      box-shadow: 0 8px 40px rgba(108,92,231,0.1);
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-materia {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #6c5ce7;
+      background: #f0eeff;
+      padding: 4px 14px;
+      border-radius: 99px;
+      margin-bottom: 24px;
+    }
+
+    .card-pergunta {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1a1a2e;
+      line-height: 1.4;
+      margin-bottom: 24px;
+    }
+
+    .card-divider {
+      width: 100%;
+      height: 1px;
+      background: #f0f0f0;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .card-resposta {
+      font-size: 17px;
+      color: #6c5ce7;
+      font-weight: 600;
+      line-height: 1.5;
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .btn-ver {
+      padding: 14px 40px;
+      background: #6c5ce7;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .btn-ver:hover {
+      background: #5a4bd1;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(108,92,231,0.3);
+    }
+
+    .botoes-avaliacao {
+      display: none;
+      gap: 10px;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .botoes-avaliacao button {
+      flex: 1;
+      padding: 13px 8px;
+      border: 2px solid #eee;
+      border-radius: 12px;
+      background: white;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: #444;
+    }
+
+    .botoes-avaliacao button:hover { transform: translateY(-2px); }
+    .btn-esqueci:hover { border-color: #e74c3c; color: #e74c3c; background: #fff5f5; }
+    .btn-dificil:hover { border-color: #e67e22; color: #e67e22; background: #fff9f0; }
+    .btn-bom:hover     { border-color: #2ecc71; color: #2ecc71; background: #f0fff6; }
+    .btn-facil:hover   { border-color: #3498db; color: #3498db; background: #f0f8ff; }
+
+    /* RESULTADO */
+    .resultado {
+      width: 100%;
+      max-width: 560px;
+      background: white;
+      border-radius: 24px;
+      padding: 48px 40px;
+      text-align: center;
+      box-shadow: 0 8px 40px rgba(108,92,231,0.1);
+      display: none;
+    }
+
+    .resultado-emoji { font-size: 56px; margin-bottom: 16px; }
+    .resultado h2 { font-size: 24px; font-weight: 800; color: #1a1a2e; margin-bottom: 8px; }
+    .resultado p  { font-size: 15px; color: #888; margin-bottom: 28px; }
+
+    .resultado-stats {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      margin-bottom: 28px;
+    }
+
+    .stat {
+      background: #f8f7ff;
+      border-radius: 12px;
+      padding: 16px 24px;
+      text-align: center;
+    }
+
+    .stat-val { font-size: 24px; font-weight: 800; color: #6c5ce7; }
+    .stat-lbl { font-size: 12px; color: #aaa; margin-top: 2px; }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="logo">VestiHelper</div>
+    <a class="nav-item" href="dashboard.html"><span class="icon">🤖</span> Chatbot IA</a>
+    <a class="nav-item active" href="flashcards.html"><span class="icon">🃏</span> Flashcards</a>
+    <a class="nav-item" href="exercicios.html"><span class="icon">📝</span> Exercícios</a>
+    <a class="nav-item" href="videos.html"><span class="icon">🎬</span> Vídeos IA</a>
+    <div class="sidebar-bottom">
+      <div class="user-info">
+        <div class="avatar" id="avatar">M</div>
+        <div>
+          <div class="user-nome" id="user-nome">Carregando...</div>
+          <div class="user-plano">Plano gratuito</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="header">
+      <div>
+        <h1>Flashcards 🃏</h1>
+        <p>Estude com repetição espaçada — o método mais eficiente</p>
+      </div>
+      <div class="streak">🔥 3 dias seguidos</div>
+    </div>
+
+    <div class="conteudo">
+
+      <!-- SELETOR DE MATÉRIA -->
+      <div class="materias">
+        <button class="materia-btn active" onclick="trocarMateria('todas', this)">Todas</button>
+        <button class="materia-btn" onclick="trocarMateria('matematica', this)">Matemática</button>
+        <button class="materia-btn" onclick="trocarMateria('portugues', this)">Português</button>
+        <button class="materia-btn" onclick="trocarMateria('ciencias', this)">Ciências</button>
+        <button class="materia-btn" onclick="trocarMateria('historia', this)">História</button>
+      </div>
+
+      <div class="card-wrap">
+
+        <!-- BARRA DE PROGRESSO -->
+        <div class="progresso-wrap">
+          <div class="progresso-bar">
+            <div class="progresso-fill" id="progresso-fill" style="width: 0%"></div>
+          </div>
+          <div class="progresso-texto" id="progresso-texto">1 de 10</div>
+        </div>
+
+        <!-- CARD -->
+        <div class="card" id="card">
+          <div class="card-materia" id="card-materia">Matemática</div>
+          <div class="card-pergunta" id="card-pergunta"></div>
+          <div class="card-divider" id="card-divider"></div>
+          <div class="card-resposta" id="card-resposta"></div>
+        </div>
+
+        <!-- RESULTADO FINAL -->
+        <div class="resultado" id="resultado">
+          <div class="resultado-emoji">🎉</div>
+          <h2>Sessão concluída!</h2>
+          <p>Você terminou todos os cards dessa sessão</p>
+          <div class="resultado-stats">
+            <div class="stat">
+              <div class="stat-val" id="res-acertos">0</div>
+              <div class="stat-lbl">Acertos</div>
+            </div>
+            <div class="stat">
+              <div class="stat-val" id="res-total">0</div>
+              <div class="stat-lbl">Total</div>
+            </div>
+            <div class="stat">
+              <div class="stat-val" id="res-pct">0%</div>
+              <div class="stat-lbl">Aproveitamento</div>
+            </div>
+          </div>
+          <button class="btn-ver" onclick="reiniciar()">Estudar de novo 🔄</button>
+        </div>
+
+        <!-- BOTÃO VER RESPOSTA -->
+        <button class="btn-ver" id="btn-ver" onclick="verResposta()">Ver resposta</button>
+
+        <!-- BOTÕES DE AVALIAÇÃO -->
+        <div class="botoes-avaliacao" id="botoes">
+          <button class="btn-esqueci" onclick="avaliar(0)">😵 Esqueci</button>
+          <button class="btn-dificil" onclick="avaliar(2)">😕 Difícil</button>
+          <button class="btn-bom"     onclick="avaliar(4)">🙂 Bom</button>
+          <button class="btn-facil"   onclick="avaliar(5)">😎 Fácil</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const todosCards = [
+      { materia: 'matematica', pergunta: 'Qual é a fórmula da área do círculo?', resposta: 'A = π · r²' },
+      { materia: 'matematica', pergunta: 'Quanto é a raiz quadrada de 144?', resposta: '12' },
+      { materia: 'matematica', pergunta: 'O que é um número primo?', resposta: 'Número divisível apenas por 1 e por ele mesmo. Ex: 2, 3, 5, 7, 11...' },
+      { materia: 'matematica', pergunta: 'Qual a fórmula de Bhaskara?', resposta: 'x = (-b ± √(b² - 4ac)) / 2a' },
+      { materia: 'portugues', pergunta: 'O que é um substantivo?', resposta: 'Palavra que nomeia seres, objetos, lugares ou sentimentos. Ex: casa, amor, Brasil.' },
+      { materia: 'portugues', pergunta: 'Qual a diferença entre "há" e "a"?', resposta: '"Há" indica tempo passado ou existência. "A" indica tempo futuro ou distância.' },
+      { materia: 'portugues', pergunta: 'O que é uma metáfora?', resposta: 'Comparação implícita entre dois elementos sem usar "como". Ex: "Sua voz é mel."' },
+      { materia: 'ciencias', pergunta: 'Qual a fórmula química da água?', resposta: 'H₂O — dois átomos de hidrogênio e um de oxigênio.' },
+      { materia: 'ciencias', pergunta: 'O que é fotossíntese?', resposta: 'Processo pelo qual plantas produzem energia usando luz solar, CO₂ e água, liberando O₂.' },
+      { materia: 'ciencias', pergunta: 'Qual a diferença entre mitose e meiose?', resposta: 'Mitose gera 2 células idênticas. Meiose gera 4 células com metade dos cromossomos.' },
+      { materia: 'historia', pergunta: 'Em que ano o Brasil proclamou a República?', resposta: '1889 — em 15 de novembro, pelo Marechal Deodoro da Fonseca.' },
+      { materia: 'historia', pergunta: 'O que foi a Guerra Fria?', resposta: 'Disputa geopolítica entre EUA e URSS (1947–1991) sem conflito armado direto.' },
+    ]
+
+    let cards = [...todosCards]
+    let atual = 0
+    let acertos = 0
+    let respondido = false
+
+    // Usuário
+    const nome = localStorage.getItem('usuario') || 'Aluno'
+    document.getElementById('user-nome').textContent = nome
+    document.getElementById('avatar').textContent = nome[0].toUpperCase()
+
+    function trocarMateria(materia, btn) {
+      document.querySelectorAll('.materia-btn').forEach(b => b.classList.remove('active'))
+      btn.classList.add('active')
+      cards = materia === 'todas'
+        ? [...todosCards]
+        : todosCards.filter(c => c.materia === materia)
+      atual = 0
+      acertos = 0
+      document.getElementById('resultado').style.display = 'none'
+      document.getElementById('card').style.display = 'flex'
+      document.getElementById('btn-ver').style.display = 'block'
+      document.getElementById('botoes').style.display = 'none'
+      carregarCard()
+    }
+
+    function carregarCard() {
+      if (atual >= cards.length) {
+        terminar()
+        return
+      }
+      const c = cards[atual]
+      document.getElementById('card-materia').textContent =
+        c.materia.charAt(0).toUpperCase() + c.materia.slice(1)
+      document.getElementById('card-pergunta').textContent = c.pergunta
+      document.getElementById('card-resposta').textContent = c.resposta
+      document.getElementById('card-resposta').style.display = 'none'
+      document.getElementById('card-divider').style.display = 'none'
+      document.getElementById('btn-ver').style.display = 'block'
+      document.getElementById('botoes').style.display = 'none'
+      respondido = false
+
+      const pct = (atual / cards.length) * 100
+      document.getElementById('progresso-fill').style.width = pct + '%'
+      document.getElementById('progresso-texto').textContent =
+        `${atual + 1} de ${cards.length}`
+    }
+
+    function verResposta() {
+      document.getElementById('card-resposta').style.display = 'block'
+      document.getElementById('card-divider').style.display = 'block'
+      document.getElementById('btn-ver').style.display = 'none'
+      document.getElementById('botoes').style.display = 'flex'
+      respondido = true
+    }
+
+    function avaliar(quality) {
+      if (!respondido) return
+      if (quality >= 4) acertos++
+      atual++
+      carregarCard()
+    }
+
+    function terminar() {
+      document.getElementById('card').style.display = 'none'
+      document.getElementById('btn-ver').style.display = 'none'
+      document.getElementById('botoes').style.display = 'none'
+      document.getElementById('resultado').style.display = 'block'
+      document.getElementById('progresso-fill').style.width = '100%'
+      document.getElementById('progresso-texto').textContent = 'Concluído!'
+      document.getElementById('res-acertos').textContent = acertos
+      document.getElementById('res-total').textContent = cards.length
+      document.getElementById('res-pct').textContent =
+        Math.round((acertos / cards.length) * 100) + '%'
+    }
+
+    function reiniciar() {
+      atual = 0
+      acertos = 0
+      document.getElementById('resultado').style.display = 'none'
+      document.getElementById('card').style.display = 'flex'
+      carregarCard()
+    }
+
+    carregarCard()
+  </script>
+
+</body>
+</html>
